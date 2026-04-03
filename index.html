@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فلەپی سایبەر 2093</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg1: #050816;
+      --bg2: #0d1430;
+      --card: rgba(10, 18, 40, 0.92);
+      --line: rgba(0, 255, 213, 0.25);
+      --accent: #00ffd5;
+      --accent2: #8a7dff;
+      --text: #ffffff;
+      --muted: #aeb8df;
+      --danger: #ff5f7a;
+      --gold: #ffcb47;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, rgba(60, 90, 255, 0.18), transparent 30%),
+        radial-gradient(circle at bottom left, rgba(0, 255, 213, 0.1), transparent 25%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      color: var(--text);
+      font-family: Tahoma, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: min(1380px, 100%);
+      display: grid;
+      grid-template-columns: 380px minmax(320px, 1fr);
+      gap: 20px;
+    }
+
+    .panel, .game-panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 0 30px rgba(0,0,0,0.35);
+      backdrop-filter: blur(10px);
+    }
+
+    .panel {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 34px;
+      font-weight: 900;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(0,255,213,0.1);
+      border: 1px solid rgba(0,255,213,0.22);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .difficulty-grid,
+    .controls-grid,
+    .chest-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .controls-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-weight: 900;
+      font-size: 14px;
+      transition: transform 0.12s ease, opacity 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-main {
+      background: linear-gradient(135deg, var(--accent), #7effef);
+      color: #001614;
+      box-shadow: 0 0 18px rgba(0,255,213,0.16);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.06);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .btn-danger {
+      background: rgba(255,95,122,0.12);
+      color: #ffd6dd;
+      border: 1px solid rgba(255,95,122,0.24);
+    }
+
+    .difficulty-btn.active {
+      outline: 2px solid var(--accent);
+      box-shadow: 0 0 18px rgba(0,255,213,0.15);
+    }
+
+    .tips {
+      padding: 14px;
+      background: rgba(138,125,255,0.08);
+      border: 1px solid rgba(138,125,255,0.18);
+      border-radius: 16px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .game-panel {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .canvas-wrap {
+      width: min(100%, 780px);
+      aspect-ratio: 4 / 7;
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(0,255,213,0.18);
+      background: #081124;
+      box-shadow: 0 0 24px rgba(0,255,213,0.1);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #081124;
+    }
+
+    .hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .hud-box {
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(0,255,213,0.22);
+      border-radius: 14px;
+      padding: 10px 12px;
+      min-width: 110px;
+    }
+
+    .hud-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .hud-value {
+      font-size: 21px;
+      font-weight: 900;
+    }
+
+    .mobile-jump {
+      display: none;
+    }
+
+    .overlay,
+    .shop-overlay,
+    .reward-overlay,
+    .chest-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 140;
+    }
+
+    .overlay.show,
+    .shop-overlay.show,
+    .reward-overlay.show,
+    .chest-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      width: min(1100px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      background: linear-gradient(180deg, rgba(8,16,36,0.98), rgba(12,20,45,0.98));
+      border: 1px solid rgba(0,255,213,0.22);
+      border-radius: 24px;
+      box-shadow: 0 0 40px rgba(0,0,0,0.4);
+      padding: 20px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .modal-sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    .shop-section {
+      margin-bottom: 20px;
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+
+    .skin-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .skin-preview {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(0,255,213,0.08), rgba(138,125,255,0.12));
+      border: 1px solid rgba(0,255,213,0.16);
+      overflow: hidden;
+    }
+
+    .skin-preview img {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      animation: floaty 1.8s ease-in-out infinite;
+    }
+
+    .emoji-skin {
+      font-size: 52px;
+      animation: floaty 1.8s ease-in-out infinite;
+    }
+
+    .theme-preview {
+      width: 100%;
+      height: 86px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pipe-preview {
+      width: 100%;
+      height: 86px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+      background: rgba(255,255,255,0.03);
+    }
+
+    @keyframes floaty {
+      0% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.04); }
+      100% { transform: translateY(0px) scale(1); }
+    }
+
+    @keyframes spinGlow {
+      0% { transform: rotate(-8deg) scale(1); }
+      50% { transform: rotate(8deg) scale(1.08); }
+      100% { transform: rotate(-8deg) scale(1); }
+    }
+
+    .skin-name {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .skin-price {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .rarity {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .common { background: rgba(255,255,255,0.08); color: #dfe6ff; }
+    .epic { background: rgba(138,125,255,0.18); color: #c9bcff; }
+    .legendary { background: rgba(255,203,71,0.18); color: #ffd86a; }
+
+    .status {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .status-owned {
+      background: rgba(0,255,213,0.12);
+      color: var(--accent);
+    }
+
+    .status-locked {
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+    }
+
+    .reward-box {
+      text-align: center;
+      padding: 22px;
+    }
+
+    .reward-icon {
+      width: 120px;
+      height: 120px;
+      border-radius: 22px;
+      margin: 0 auto 16px;
+      background: linear-gradient(135deg, rgba(0,255,213,0.08), rgba(138,125,255,0.12));
+      border: 1px solid rgba(0,255,213,0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .reward-icon img {
+      width: 92px;
+      height: 92px;
+      object-fit: contain;
+      animation: spinGlow 1.2s ease-in-out infinite;
+    }
+
+    .reward-emoji {
+      font-size: 74px;
+      animation: spinGlow 1.2s ease-in-out infinite;
+    }
+
+    .reward-title {
+      font-size: 26px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .reward-text {
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .chest-scene {
+      width: min(540px, 100%);
+      min-height: 520px;
+      border-radius: 28px;
+      padding: 28px 22px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: radial-gradient(circle at top, rgba(255,255,255,0.08), transparent 35%), rgba(10, 15, 35, 0.96);
+      box-shadow: 0 0 40px rgba(0,0,0,0.45);
+    }
+
+    .chest-scene.common-scene {
+      box-shadow: 0 0 35px rgba(130, 170, 255, 0.15);
+      border-color: rgba(210, 225, 255, 0.15);
+    }
+
+    .chest-scene.epic-scene {
+      box-shadow: 0 0 45px rgba(138,125,255,0.22);
+      border-color: rgba(138,125,255,0.22);
+    }
+
+    .chest-scene.legendary-scene {
+      box-shadow: 0 0 55px rgba(255,203,71,0.22);
+      border-color: rgba(255,203,71,0.24);
+    }
+
+    .chest-scene::before,
+    .chest-scene::after {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      background: radial-gradient(circle, rgba(255,255,255,0.08), transparent 50%);
+      animation: pulseBg 3s linear infinite;
+      pointer-events: none;
+    }
+
+    .chest-scene::after {
+      animation-delay: 1.2s;
+      transform: scale(1.15);
+    }
+
+    @keyframes pulseBg {
+      0% { opacity: 0.15; transform: scale(0.8) rotate(0deg); }
+      50% { opacity: 0.3; transform: scale(1) rotate(90deg); }
+      100% { opacity: 0.15; transform: scale(0.8) rotate(180deg); }
+    }
+
+    .chest-title {
+      font-size: 32px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .chest-subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .chest-stage {
+      position: relative;
+      z-index: 2;
+      height: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chest-box {
+      width: 190px;
+      height: 150px;
+      position: relative;
+      transform-origin: center bottom;
+      transition: transform 0.25s ease;
+    }
+
+    .chest-box.shake {
+      animation: chestShake 0.85s ease-in-out infinite;
+    }
+
+    .chest-box.opening {
+      animation: chestPop 0.75s ease forwards;
+    }
+
+    @keyframes chestShake {
+      0% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-8px) rotate(-2deg); }
+      40% { transform: translateX(7px) rotate(2deg); }
+      60% { transform: translateX(-5px) rotate(-1deg); }
+      80% { transform: translateX(4px) rotate(1deg); }
+      100% { transform: translateX(0) rotate(0deg); }
+    }
+
+    @keyframes chestPop {
+      0% { transform: scale(1) translateY(0); }
+      25% { transform: scale(1.08) translateY(-5px); }
+      50% { transform: scale(1.12) translateY(-10px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    .chest-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 190px;
+      height: 95px;
+      border-radius: 18px 18px 24px 24px;
+      border: 3px solid rgba(255,255,255,0.15);
+      box-shadow: inset 0 -10px 20px rgba(0,0,0,0.22);
+    }
+
+    .chest-top {
+      position: absolute;
+      top: 6px;
+      left: 0;
+      width: 190px;
+      height: 78px;
+      border-radius: 20px 20px 12px 12px;
+      border: 3px solid rgba(255,255,255,0.18);
+      transform-origin: bottom center;
+      transition: transform 0.7s cubic-bezier(.2,.8,.2,1);
+      box-shadow: inset 0 8px 18px rgba(255,255,255,0.08);
+    }
+
+    .chest-box.opening .chest-top {
+      transform: rotateX(78deg) translateY(-24px);
+    }
+
+    .common-style .chest-top,
+    .common-style .chest-bottom {
+      background: linear-gradient(180deg, #768cb7, #4a5679);
+      box-shadow: 0 0 20px rgba(160,190,255,0.18);
+    }
+
+    .epic-style .chest-top,
+    .epic-style .chest-bottom {
+      background: linear-gradient(180deg, #8f6dff, #5130b6);
+      box-shadow: 0 0 28px rgba(138,125,255,0.28);
+    }
+
+    .legendary-style .chest-top,
+    .legendary-style .chest-bottom {
+      background: linear-gradient(180deg, #ffd76a, #c88d1e);
+      box-shadow: 0 0 34px rgba(255,203,71,0.32);
+    }
+
+    .chest-lock {
+      position: absolute;
+      left: 50%;
+      top: 58px;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #fff7cf, #d2ad4a);
+      border: 2px solid rgba(0,0,0,0.18);
+      z-index: 3;
+      box-shadow: 0 0 12px rgba(255,255,255,0.16);
+    }
+
+    .chest-lock::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 16px;
+      border: 4px solid #fff7cf;
+      border-bottom: none;
+      border-radius: 14px 14px 0 0;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .chest-rings span {
+      position: absolute;
+      border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.25);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .chest-box.opening + .chest-rings span {
+      animation: ringBurst 1.1s ease-out forwards;
+    }
+
+    .chest-rings span:nth-child(1) { width: 140px; height: 140px; animation-delay: 0.05s; }
+    .chest-rings span:nth-child(2) { width: 220px; height: 220px; animation-delay: 0.18s; }
+    .chest-rings span:nth-child(3) { width: 300px; height: 300px; animation-delay: 0.31s; }
+
+    @keyframes ringBurst {
+      0% { opacity: 0.6; transform: scale(0.25); }
+      100% { opacity: 0; transform: scale(1.15); }
+    }
+
+    .particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      opacity: 0;
+    }
+
+    .particle.fly {
+      animation: particleFly 1.1s ease-out forwards;
+    }
+
+    @keyframes particleFly {
+      0% { opacity: 0; transform: translate(0,0) scale(0.4); }
+      12% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.4); }
+    }
+
+    .chest-reveal {
+      margin-top: 16px;
+      opacity: 0;
+      transform: translateY(18px) scale(0.96);
+      transition: all 0.45s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .chest-reveal.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .chest-reward-icon {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(0,255,213,0.08), rgba(138,125,255,0.12));
+      border: 1px solid rgba(255,255,255,0.12);
+      overflow: hidden;
+    }
+
+    .chest-reward-icon img {
+      width: 84px;
+      height: 84px;
+      object-fit: contain;
+      animation: spinGlow 1.2s ease-in-out infinite;
+    }
+
+    .chest-reward-emoji {
+      font-size: 68px;
+      animation: spinGlow 1.2s ease-in-out infinite;
+    }
+
+    .chest-reward-title {
+      font-size: 28px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .chest-reward-text {
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    .footer-help {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .small-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 1020px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page { padding: 10px; }
+      .stats, .difficulty-grid, .controls-grid, .chest-grid {
+        grid-template-columns: 1fr;
+      }
+      .mobile-jump {
+        display: block;
+      }
+      .modal-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .title {
+        font-size: 28px;
+      }
+      .hud-value {
+        font-size: 18px;
+      }
+      .chest-stage {
+        height: 240px;
+      }
+      .chest-box {
+        transform: scale(0.9);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="app">
+      <aside class="panel">
+        <div>
+          <h1 class="title">فلەپی سایبەر 2093</h1>
+          <p class="subtitle">
+            یارییەکی وێب بۆ کۆمپیوتەر و مۆبایل. سکین، باکگراوند و شێوازی پایپ بکڕە.
+          </p>
+          <div class="badge">وێب گەیم</div>
+        </div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-label">خاڵی ئێستا</div>
+            <div class="stat-value" id="scoreText">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">باشترین</div>
+            <div class="stat-value" id="bestText">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">دراو</div>
+            <div class="stat-value" id="coinsText">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">مود</div>
+            <div class="stat-value" id="modeText">ئاسان</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="section-title">ئاستی یاری</h3>
+          <div class="difficulty-grid">
+            <button class="btn-secondary difficulty-btn active" id="easyBtn" onclick="setDifficulty('easy')">ئاسان</button>
+            <button class="btn-secondary difficulty-btn" id="mediumBtn" onclick="setDifficulty('medium')">مامناوەند</button>
+            <button class="btn-secondary difficulty-btn" id="hardBtn" onclick="setDifficulty('hard')">سەخت</button>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <button class="btn-main" onclick="startGame()">دەستپێکردن</button>
+          <button class="btn-secondary" onclick="togglePause()">وەستان / بەردەوام</button>
+          <button class="btn-secondary" onclick="openShop()">فرۆشگا</button>
+          <button class="btn-danger" onclick="resetProgress()">سڕینەوەی داتا</button>
+        </div>
+
+        <div>
+          <h3 class="section-title">سندوقەکان</h3>
+          <div class="chest-grid">
+            <button class="btn-secondary" onclick="openChest('common')">ئاسایی<br><small>3 دراو</small></button>
+            <button class="btn-secondary" onclick="openChest('epic')">ئیپیک<br><small>7 دراو</small></button>
+            <button class="btn-secondary" onclick="openChest('legendary')">لێجێندەری<br><small>15 دراو</small></button>
+          </div>
+        </div>
+
+        <div class="tips">
+          <b>شێوازی یاری:</b><br>
+          سپەیس لە PC، کلیک لەسەر یاری، یان تاپ لە مۆبایل بۆ بازدان.<br><br>
+          هەر 10 خاڵ = <b>1 دراو</b><br>
+          هەر مودێک playable کراوە.<br><br>
+          لە فرۆشگا دەتوانیت سکین، باکگراوند و شێوازی پایپ بکڕیت.
+        </div>
+
+        <div class="mobile-jump">
+          <button class="btn-main" onclick="jump()">بازدان</button>
+        </div>
+
+        <div class="footer-help">
+          تەنها لە کۆدەکە دەتوانیت کاڵاکانی نوێ زیاد بکەیت.
+        </div>
+      </aside>
+
+      <main class="game-panel">
+        <div class="canvas-wrap">
+          <div class="hud">
+            <div class="hud-box">
+              <div class="hud-label">خاڵ</div>
+              <div class="hud-value" id="hudScore">0</div>
+            </div>
+            <div class="hud-box" style="text-align:left;">
+              <div class="hud-label">دراو</div>
+              <div class="hud-value" id="hudCoins">0</div>
+            </div>
+          </div>
+          <canvas id="gameCanvas" width="720" height="1260"></canvas>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="shop-overlay" id="shopOverlay">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title">فرۆشگا</h2>
+          <div class="modal-sub">دراوی تۆ: <b id="shopCoinsText">0</b></div>
+        </div>
+        <button class="btn-secondary" onclick="closeShop()">داخستن</button>
+      </div>
+
+      <div class="shop-section">
+        <h3 class="section-title">سکینەکان</h3>
+        <div class="shop-grid" id="shopGridSkins"></div>
+      </div>
+
+      <div class="shop-section">
+        <h3 class="section-title">باکگراوندەکان</h3>
+        <div class="shop-grid" id="shopGridBackgrounds"></div>
+      </div>
+
+      <div class="shop-section">
+        <h3 class="section-title">شێوازی پایپەکان</h3>
+        <div class="shop-grid" id="shopGridPipes"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reward-overlay" id="rewardOverlay">
+    <div class="modal">
+      <div class="reward-box">
+        <div class="reward-icon" id="rewardIcon"></div>
+        <div class="reward-title" id="rewardTitle">خەڵات</div>
+        <div class="reward-text" id="rewardText"></div>
+        <button class="btn-main" onclick="closeReward()">باشە</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chest-overlay" id="chestOverlay">
+    <div class="chest-scene common-scene" id="chestScene">
+      <div class="chest-title" id="chestSceneTitle">سندوقی ئاسایی</div>
+      <div class="chest-subtitle" id="chestSceneSubtitle">کلیک لە دوگمەکە بکە بۆ کردنەوە</div>
+
+      <div class="chest-stage">
+        <div class="chest-box common-style" id="chestBox">
+          <div class="chest-top"></div>
+          <div class="chest-bottom"></div>
+          <div class="chest-lock"></div>
+        </div>
+
+        <div class="chest-rings" style="position:absolute;display:flex;align-items:center;justify-content:center;">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+
+        <div class="particles" id="particles"></div>
+      </div>
+
+      <div class="chest-reveal" id="chestReveal">
+        <div class="chest-reward-icon" id="chestRewardIcon"></div>
+        <div class="chest-reward-title" id="chestRewardTitle">خەڵات</div>
+        <div class="chest-reward-text" id="chestRewardText"></div>
+      </div>
+
+      <div style="position:relative;z-index:2;margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-main" id="chestOpenBtn" onclick="runChestOpen()">کردنەوە</button>
+        <button class="btn-secondary" id="chestCloseBtn" onclick="closeChestScene()" style="display:none;">داخستن</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const scoreText = document.getElementById("scoreText");
+    const bestText = document.getElementById("bestText");
+    const coinsText = document.getElementById("coinsText");
+    const modeText = document.getElementById("modeText");
+    const hudScore = document.getElementById("hudScore");
+    const hudCoins = document.getElementById("hudCoins");
+    const shopCoinsText = document.getElementById("shopCoinsText");
+
+    const shopGridSkins = document.getElementById("shopGridSkins");
+    const shopGridBackgrounds = document.getElementById("shopGridBackgrounds");
+    const shopGridPipes = document.getElementById("shopGridPipes");
+
+    const shopOverlay = document.getElementById("shopOverlay");
+    const rewardOverlay = document.getElementById("rewardOverlay");
+    const rewardIcon = document.getElementById("rewardIcon");
+    const rewardTitle = document.getElementById("rewardTitle");
+    const rewardText = document.getElementById("rewardText");
+
+    const chestOverlay = document.getElementById("chestOverlay");
+    const chestScene = document.getElementById("chestScene");
+    const chestBox = document.getElementById("chestBox");
+    const chestReveal = document.getElementById("chestReveal");
+    const chestOpenBtn = document.getElementById("chestOpenBtn");
+    const chestCloseBtn = document.getElementById("chestCloseBtn");
+    const chestSceneTitle = document.getElementById("chestSceneTitle");
+    const chestSceneSubtitle = document.getElementById("chestSceneSubtitle");
+    const chestRewardIcon = document.getElementById("chestRewardIcon");
+    const chestRewardTitle = document.getElementById("chestRewardTitle");
+    const chestRewardText = document.getElementById("chestRewardText");
+    const particlesWrap = document.getElementById("particles");
+
+    const defaultSkins = [
+      { name: "سکینی سەرەکی", type: "emoji", value: "😎", price: 0, rarity: "common" },
+      { name: "ڕۆبۆت", type: "emoji", value: "🤖", price: 10, rarity: "common" },
+      { name: "ئالیەن", type: "emoji", value: "👾", price: 18, rarity: "common" },
+      { name: "ئاگر", type: "emoji", value: "🔥", price: 28, rarity: "epic" },
+      { name: "فڕۆکەی ئاسمانی", type: "emoji", value: "🛸", price: 40, rarity: "epic" },
+      { name: "شەوی تاریک", type: "emoji", value: "💀", price: 55, rarity: "legendary" },
+      { name: "کارەبا", type: "emoji", value: "⚡", price: 70, rarity: "legendary" },
+      { name: "GIF نموونە", type: "image", value: "skins/example.gif", price: 35, rarity: "epic" }
+    ];
+
+    const defaultBackgrounds = [
+      {
+        name: "سایبەر شەو",
+        price: 0,
+        rarity: "common",
+        kind: "gradient",
+        colors: ["#081124", "#101935", "#060a15"],
+        stars: true,
+        grid: true
+      },
+      {
+        name: "ئاسمانی سور",
+        price: 12,
+        rarity: "common",
+        kind: "gradient",
+        colors: ["#1a1033", "#4b183d", "#190712"],
+        stars: true,
+        grid: false
+      },
+      {
+        name: "نەئۆن سەوز",
+        price: 22,
+        rarity: "epic",
+        kind: "gradient",
+        colors: ["#041b1a", "#09312f", "#020d0c"],
+        stars: false,
+        grid: true
+      },
+      {
+        name: "باکگراوندی وێنە",
+        price: 35,
+        rarity: "legendary",
+        kind: "image",
+        src: "backgrounds/example-bg.jpg"
+      }
+    ];
+
+    const defaultPipeStyles = [
+      {
+        name: "نەئۆنی سەرەکی",
+        price: 0,
+        rarity: "common",
+        fill: "#00ffd5",
+        glow: "#00ffd5",
+        highlight: "rgba(255,255,255,0.16)",
+        shadow: "rgba(0,0,0,0.16)"
+      },
+      {
+        name: "مۆری سایبەر",
+        price: 14,
+        rarity: "common",
+        fill: "#9d7cff",
+        glow: "#9d7cff",
+        highlight: "rgba(255,255,255,0.14)",
+        shadow: "rgba(0,0,0,0.18)"
+      },
+      {
+        name: "زێڕی لێجێند",
+        price: 28,
+        rarity: "epic",
+        fill: "#ffcb47",
+        glow: "#ffcb47",
+        highlight: "rgba(255,255,255,0.18)",
+        shadow: "rgba(0,0,0,0.18)"
+      },
+      {
+        name: "ئاگری سوور",
+        price: 45,
+        rarity: "legendary",
+        fill: "#ff5f7a",
+        glow: "#ff5f7a",
+        highlight: "rgba(255,255,255,0.18)",
+        shadow: "rgba(0,0,0,0.18)"
+      }
+    ];
+
+    let skins = JSON.parse(localStorage.getItem("cyberFlappySkins")) || defaultSkins;
+    let backgrounds = JSON.parse(localStorage.getItem("cyberFlappyBackgrounds")) || defaultBackgrounds;
+    let pipeStyles = JSON.parse(localStorage.getItem("cyberFlappyPipeStyles")) || defaultPipeStyles;
+
+    let ownedSkins = JSON.parse(localStorage.getItem("cyberFlappyOwned")) || skins.map((_, i) => i === 0);
+    let ownedBackgrounds = JSON.parse(localStorage.getItem("cyberFlappyOwnedBackgrounds")) || backgrounds.map((_, i) => i === 0);
+    let ownedPipeStyles = JSON.parse(localStorage.getItem("cyberFlappyOwnedPipeStyles")) || pipeStyles.map((_, i) => i === 0);
+
+    let currentSkin = Number(localStorage.getItem("cyberFlappySkin")) || 0;
+    let currentBackground = Number(localStorage.getItem("cyberFlappyCurrentBackground")) || 0;
+    let currentPipeStyle = Number(localStorage.getItem("cyberFlappyCurrentPipeStyle")) || 0;
+    let difficulty = localStorage.getItem("cyberFlappyDifficulty") || "easy";
+
+    const difficultyModes = {
+      easy:   { speed: 3.2, pipeGap: 390, pipeWidth: 100, pipeInterval: 125, gravity: 0.19, jumpPower: -5.6, maxFall: 3.2, label: "ئاسان" },
+      medium: { speed: 3.6, pipeGap: 360, pipeWidth: 104, pipeInterval: 118, gravity: 0.21, jumpPower: -5.75, maxFall: 3.5, label: "مامناوەند" },
+      hard:   { speed: 4.1, pipeGap: 330, pipeWidth: 108, pipeInterval: 108, gravity: 0.23, jumpPower: -5.9, maxFall: 3.8, label: "سەخت" }
+    };
+
+    const GAME = {
+      running: false,
+      paused: false,
+      frame: 0,
+      score: 0,
+      best: Number(localStorage.getItem("cyberFlappyBest")) || 0,
+      coins: Number(localStorage.getItem("cyberFlappyCoins")) || 0,
+      ...difficultyModes[difficulty]
+    };
+
+    const player = {
+      x: 140,
+      y: 520,
+      width: 60,
+      height: 60,
+      velocity: 0,
+      rotation: 0,
+      flapScale: 1
+    };
+
+    let pipes = [];
+    let animationId = null;
+    let audioCtx = null;
+    const imageCache = {};
+    let chestPendingReward = null;
+    let chestOpening = false;
+
+    function getImage(src) {
+      if (!imageCache[src]) {
+        const img = new Image();
+        img.src = src;
+        imageCache[src] = img;
+      }
+      return imageCache[src];
+    }
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq = 440, time = 0.08, type = "sine", gainValue = 0.02) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.value = gainValue;
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + time);
+      osc.stop(audioCtx.currentTime + time);
+    }
+
+    function soundJump() {
+      playTone(520, 0.08, "square", 0.025);
+    }
+
+    function soundPoint() {
+      playTone(760, 0.08, "triangle", 0.03);
+    }
+
+    function soundBuy() {
+      playTone(640, 0.07, "sine", 0.03);
+      setTimeout(() => playTone(920, 0.1, "sine", 0.03), 70);
+    }
+
+    function soundLose() {
+      playTone(260, 0.18, "sawtooth", 0.03);
+      setTimeout(() => playTone(170, 0.25, "sawtooth", 0.03), 100);
+    }
+
+    function soundChestStart(type) {
+      if (type === "common") {
+        playTone(390, 0.08, "triangle", 0.025);
+        setTimeout(() => playTone(520, 0.1, "triangle", 0.025), 100);
+      } else if (type === "epic") {
+        playTone(420, 0.08, "triangle", 0.025);
+        setTimeout(() => playTone(620, 0.1, "triangle", 0.025), 90);
+        setTimeout(() => playTone(860, 0.12, "triangle", 0.025), 180);
+      } else {
+        playTone(300, 0.1, "sawtooth", 0.025);
+        setTimeout(() => playTone(520, 0.1, "triangle", 0.03), 90);
+        setTimeout(() => playTone(780, 0.12, "triangle", 0.03), 180);
+        setTimeout(() => playTone(1100, 0.15, "triangle", 0.03), 300);
+      }
+    }
+
+    function soundChestBurst(type) {
+      if (type === "common") {
+        playTone(680, 0.12, "triangle", 0.03);
+      } else if (type === "epic") {
+        playTone(780, 0.12, "triangle", 0.03);
+        setTimeout(() => playTone(980, 0.16, "triangle", 0.03), 70);
+      } else {
+        playTone(880, 0.12, "triangle", 0.03);
+        setTimeout(() => playTone(1150, 0.16, "triangle", 0.03), 70);
+        setTimeout(() => playTone(1380, 0.18, "triangle", 0.03), 150);
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem("cyberFlappyBest", GAME.best);
+      localStorage.setItem("cyberFlappyCoins", Math.floor(GAME.coins));
+      localStorage.setItem("cyberFlappyOwned", JSON.stringify(ownedSkins));
+      localStorage.setItem("cyberFlappyOwnedBackgrounds", JSON.stringify(ownedBackgrounds));
+      localStorage.setItem("cyberFlappyOwnedPipeStyles", JSON.stringify(ownedPipeStyles));
+      localStorage.setItem("cyberFlappySkin", currentSkin);
+      localStorage.setItem("cyberFlappyCurrentBackground", currentBackground);
+      localStorage.setItem("cyberFlappyCurrentPipeStyle", currentPipeStyle);
+      localStorage.setItem("cyberFlappyDifficulty", difficulty);
+      localStorage.setItem("cyberFlappySkins", JSON.stringify(skins));
+      localStorage.setItem("cyberFlappyBackgrounds", JSON.stringify(backgrounds));
+      localStorage.setItem("cyberFlappyPipeStyles", JSON.stringify(pipeStyles));
+    }
+
+    function updateUI() {
+      scoreText.textContent = GAME.score;
+      bestText.textContent = GAME.best;
+      coinsText.textContent = Math.floor(GAME.coins);
+      modeText.textContent = difficultyModes[difficulty].label;
+      hudScore.textContent = GAME.score;
+      hudCoins.textContent = Math.floor(GAME.coins);
+      shopCoinsText.textContent = Math.floor(GAME.coins);
+
+      document.getElementById("easyBtn").classList.toggle("active", difficulty === "easy");
+      document.getElementById("mediumBtn").classList.toggle("active", difficulty === "medium");
+      document.getElementById("hardBtn").classList.toggle("active", difficulty === "hard");
+    }
+
+    function setDifficulty(mode) {
+      difficulty = mode;
+      Object.assign(GAME, difficultyModes[mode]);
+      saveData();
+      updateUI();
+    }
+
+    function resetPlayer() {
+      player.y = canvas.height * 0.42;
+      player.velocity = -1.5;
+      player.rotation = 0;
+      player.flapScale = 1;
+    }
+
+    function resetGameState() {
+      GAME.frame = 0;
+      GAME.score = 0;
+      GAME.paused = false;
+      pipes = [];
+      resetPlayer();
+      updateUI();
+    }
+
+    function startGame() {
+      initAudio();
+      closeShop();
+      closeReward();
+      closeChestScene();
+      resetGameState();
+      GAME.running = true;
+      if (animationId) cancelAnimationFrame(animationId);
+      gameLoop();
+    }
+
+    function togglePause() {
+      if (!GAME.running) return;
+      GAME.paused = !GAME.paused;
+      if (!GAME.paused) gameLoop();
+      else if (animationId) cancelAnimationFrame(animationId);
+    }
+
+    function endGame() {
+      if (!GAME.running) return;
+      GAME.running = false;
+      GAME.paused = false;
+      soundLose();
+
+      if (GAME.score > GAME.best) GAME.best = GAME.score;
+      saveData();
+      updateUI();
+
+      setTimeout(() => {
+        showReward("کۆتایی یاری", "💥", `خاڵی تۆ: ${GAME.score}<br>باشترین: ${GAME.best}`);
+      }, 120);
+    }
+
+    function jump() {
+      if (!GAME.running || GAME.paused) return;
+      initAudio();
+      player.velocity = GAME.jumpPower;
+      player.flapScale = 1.18;
+      soundJump();
+    }
+
+    function spawnPipe() {
+      const minTop = 150;
+      const maxTop = canvas.height - GAME.pipeGap - 240;
+      const topHeight = Math.floor(Math.random() * (maxTop - minTop + 1)) + minTop;
+
+      pipes.push({
+        x: canvas.width + 20,
+        width: GAME.pipeWidth,
+        top: topHeight,
+        bottomY: topHeight + GAME.pipeGap,
+        scored: false
+      });
+    }
+
+    function updatePlayer() {
+      player.velocity += GAME.gravity;
+      if (player.velocity > GAME.maxFall) player.velocity = GAME.maxFall;
+
+      player.y += player.velocity;
+      player.flapScale += (1 - player.flapScale) * 0.12;
+
+      if (player.velocity < 0) {
+        player.rotation = -0.18;
+      } else {
+        player.rotation = Math.min(0.82, player.rotation + 0.022);
+      }
+
+      if (player.y <= 0) {
+        player.y = 0;
+        endGame();
+      }
+
+      if (player.y + player.height >= canvas.height) {
+        player.y = canvas.height - player.height;
+        endGame();
+      }
+    }
+
+    function updatePipes() {
+      if (GAME.frame % GAME.pipeInterval === 0) {
+        spawnPipe();
+      }
+
+      for (const pipe of pipes) {
+        pipe.x -= GAME.speed;
+
+        if (!pipe.scored && pipe.x + pipe.width < player.x) {
+          pipe.scored = true;
+          GAME.score += 1;
+
+          if (GAME.score % 10 === 0) {
+            GAME.coins += 1;
+          }
+
+          soundPoint();
+        }
+
+        const hitbox = {
+          x: player.x + 10,
+          y: player.y + 10,
+          width: player.width - 20,
+          height: player.height - 20
+        };
+
+        const hitHorizontally =
+          hitbox.x < pipe.x + pipe.width &&
+          hitbox.x + hitbox.width > pipe.x;
+
+        const hitTopPipe = hitbox.y < pipe.top;
+        const hitBottomPipe = hitbox.y + hitbox.height > pipe.bottomY;
+
+        if (hitHorizontally && (hitTopPipe || hitBottomPipe)) {
+          endGame();
+          return;
+        }
+      }
+
+      pipes = pipes.filter(pipe => pipe.x + pipe.width > -50);
+    }
+
+    function drawBackground() {
+      const bg = backgrounds[currentBackground];
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (bg.kind === "image") {
+        const img = getImage(bg.src);
+        if (img.complete && img.naturalWidth > 0) {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        } else {
+          const fallback = ctx.createLinearGradient(0, 0, 0, canvas.height);
+          fallback.addColorStop(0, "#081124");
+          fallback.addColorStop(0.55, "#101935");
+          fallback.addColorStop(1, "#060a15");
+          ctx.fillStyle = fallback;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        grad.addColorStop(0, bg.colors[0]);
+        grad.addColorStop(0.55, bg.colors[1]);
+        grad.addColorStop(1, bg.colors[2]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      if (bg.stars) {
+        for (let i = 0; i < 24; i++) {
+          const x = (i * 63 + GAME.frame * 0.5) % canvas.width;
+          ctx.fillStyle = "rgba(255,255,255,0.05)";
+          ctx.fillRect(x, (i * 49) % canvas.height, 2, 2);
+        }
+      }
+
+      if (bg.grid) {
+        ctx.strokeStyle = "rgba(0,255,213,0.05)";
+        ctx.lineWidth = 2;
+        for (let y = 0; y < canvas.height; y += 95) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(canvas.width, y);
+          ctx.stroke();
+        }
+
+        for (let i = 0; i < 18; i++) {
+          const x = (i * 80 + GAME.frame * 0.35) % canvas.width;
+          ctx.fillStyle = "rgba(0,255,213,0.05)";
+          ctx.fillRect(x, 0, 2, canvas.height);
+        }
+      }
+    }
+
+    function drawPipes() {
+      const style = pipeStyles[currentPipeStyle];
+
+      for (const pipe of pipes) {
+        ctx.save();
+        ctx.fillStyle = style.fill;
+        ctx.shadowColor = style.glow;
+        ctx.shadowBlur = 22;
+
+        ctx.fillRect(pipe.x, 0, pipe.width, pipe.top);
+        ctx.fillRect(pipe.x, pipe.bottomY, pipe.width, canvas.height - pipe.bottomY);
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = style.highlight;
+        ctx.fillRect(pipe.x + 10, 0, 10, pipe.top);
+        ctx.fillRect(pipe.x + 10, pipe.bottomY, 10, canvas.height - pipe.bottomY);
+
+        ctx.fillStyle = style.shadow;
+        ctx.fillRect(pipe.x + pipe.width - 10, 0, 10, pipe.top);
+        ctx.fillRect(pipe.x + pipe.width - 10, pipe.bottomY, 10, canvas.height - pipe.bottomY);
+
+        ctx.restore();
+      }
+    }
+
+    function drawCurrentSkin(x, y, w, h, rotate = 0) {
+      const skin = skins[currentSkin];
+
+      ctx.save();
+      ctx.translate(x + w / 2, y + h / 2);
+      ctx.rotate(rotate);
+      ctx.scale(player.flapScale, player.flapScale);
+
+      ctx.beginPath();
+      ctx.roundRect(-38, -38, 76, 76, 18);
+      ctx.fillStyle = "rgba(0,255,213,0.09)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(0,255,213,0.18)";
+      ctx.stroke();
+
+      if (skin.type === "emoji") {
+        ctx.font = "60px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(skin.value, 0, 2);
+      } else {
+        const img = getImage(skin.value);
+        if (img.complete && img.naturalWidth > 0) {
+          ctx.drawImage(img, -32, -32, 64, 64);
+        } else {
+          ctx.font = "26px Tahoma";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#fff";
+          ctx.fillText("IMG", 0, 0);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawPlayer() {
+      drawCurrentSkin(player.x, player.y, player.width, player.height, player.rotation);
+    }
+
+    function drawOverlayCard(title, line1, line2) {
+      const w = canvas.width * 0.75;
+      const h = 220;
+      const x = (canvas.width - w) / 2;
+      const y = (canvas.height - h) / 2;
+
+      ctx.save();
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = "#00ffd5";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x, y, w, h);
+
+      ctx.fillStyle = "#fff";
+      ctx.textAlign = "center";
+      ctx.font = "bold 56px Tahoma";
+      ctx.fillText(title, canvas.width / 2, y + 72);
+      ctx.font = "28px Tahoma";
+      ctx.fillText(line1, canvas.width / 2, y + 130);
+      ctx.fillStyle = "#aeb8df";
+      ctx.font = "22px Tahoma";
+      ctx.fillText(line2, canvas.width / 2, y + 172);
+      ctx.restore();
+    }
+
+    function drawStartOverlay() {
+      if (GAME.running || GAME.paused) return;
+      drawOverlayCard("فلەپی سایبەر", "دەستپێبکە بۆ یاری", "هەر 10 خاڵ = 1 دراو");
+    }
+
+    function drawPauseOverlay() {
+      if (!GAME.paused) return;
+      drawOverlayCard("وەستاوە", "دووبارە دوگمەکە بکە", "بۆ بەردەوامبوون");
+    }
+
+    function gameLoop() {
+      drawBackground();
+      drawPipes();
+      drawPlayer();
+
+      if (GAME.running && !GAME.paused) {
+        GAME.frame++;
+        updatePlayer();
+        if (GAME.running) updatePipes();
+        updateUI();
+        animationId = requestAnimationFrame(gameLoop);
+      } else {
+        drawStartOverlay();
+        drawPauseOverlay();
+      }
+    }
+
+    function rarityLabel(r) {
+      if (r === "common") return "ئاسایی";
+      if (r === "epic") return "ئیپیک";
+      return "لێجێندەری";
+    }
+
+    function renderSkinPreview(skin) {
+      if (skin.type === "emoji") {
+        return `<div class="emoji-skin">${skin.value}</div>`;
+      }
+      return `<img src="${skin.value}" alt="${skin.name}">`;
+    }
+
+    function renderThemePreview(bg) {
+      if (bg.kind === "image") {
+        return `<div class="theme-preview" style="background-image:url('${bg.src}'); background-size:cover; background-position:center;"></div>`;
+      }
+      return `<div class="theme-preview" style="background: linear-gradient(180deg, ${bg.colors[0]}, ${bg.colors[1]}, ${bg.colors[2]});"></div>`;
+    }
+
+    function renderPipePreview(style) {
+      return `
+        <div class="pipe-preview">
+          <div style="position:absolute;left:24px;top:0;width:28px;height:40px;background:${style.fill};box-shadow:0 0 12px ${style.glow};"></div>
+          <div style="position:absolute;left:24px;bottom:0;width:28px;height:34px;background:${style.fill};box-shadow:0 0 12px ${style.glow};"></div>
+          <div style="position:absolute;left:28px;top:0;width:5px;height:40px;background:${style.highlight};"></div>
+          <div style="position:absolute;left:28px;bottom:0;width:5px;height:34px;background:${style.highlight};"></div>
+        </div>
+      `;
+    }
+
+    function renderItemCard({ name, price, rarity, owned, equipped, buyFn, equipFn, previewHTML }) {
+      let action = "";
+      if (!owned) {
+        action = `<button class="btn-main" onclick="${buyFn}">کڕین بۆ ${price} دراو</button>`;
+      } else if (equipped) {
+        action = `<button class="btn-secondary" disabled>هەڵبژێردراوە</button>`;
+      } else {
+        action = `<button class="btn-main" onclick="${equipFn}">هەڵبژاردن</button>`;
+      }
+
+      return `
+        <div class="skin-card">
+          ${previewHTML}
+          <div class="skin-name">${name}</div>
+          <div class="skin-price">${price === 0 ? "سەرەتایی" : price + " دراو"}</div>
+          <div class="rarity ${rarity || "common"}">${rarityLabel(rarity || "common")}</div><br>
+          <div class="status ${owned ? 'status-owned' : 'status-locked'}">
+            ${equipped ? "هەڵبژێردراوە" : owned ? "هی تۆیە" : "داخراوە"}
+          </div>
+          ${action}
+        </div>
+      `;
+    }
+
+    function renderShop() {
+      shopGridSkins.innerHTML = "";
+      shopGridBackgrounds.innerHTML = "";
+      shopGridPipes.innerHTML = "";
+
+      skins.forEach((skin, i) => {
+        const card = document.createElement("div");
+        card.innerHTML = renderItemCard({
+          name: skin.name,
+          price: skin.price,
+          rarity: skin.rarity,
+          owned: ownedSkins[i],
+          equipped: currentSkin === i,
+          buyFn: `buySkin(${i})`,
+          equipFn: `equipSkin(${i})`,
+          previewHTML: `<div class="skin-preview">${renderSkinPreview(skin)}</div>`
+        });
+        shopGridSkins.appendChild(card.firstElementChild);
+      });
+
+      backgrounds.forEach((bg, i) => {
+        const card = document.createElement("div");
+        card.innerHTML = renderItemCard({
+          name: bg.name,
+          price: bg.price,
+          rarity: bg.rarity,
+          owned: ownedBackgrounds[i],
+          equipped: currentBackground === i,
+          buyFn: `buyBackground(${i})`,
+          equipFn: `equipBackground(${i})`,
+          previewHTML: renderThemePreview(bg)
+        });
+        shopGridBackgrounds.appendChild(card.firstElementChild);
+      });
+
+      pipeStyles.forEach((style, i) => {
+        const card = document.createElement("div");
+        card.innerHTML = renderItemCard({
+          name: style.name,
+          price: style.price,
+          rarity: style.rarity,
+          owned: ownedPipeStyles[i],
+          equipped: currentPipeStyle === i,
+          buyFn: `buyPipeStyle(${i})`,
+          equipFn: `equipPipeStyle(${i})`,
+          previewHTML: renderPipePreview(style)
+        });
+        shopGridPipes.appendChild(card.firstElementChild);
+      });
+
+      updateUI();
+    }
+
+    function openShop() {
+      renderShop();
+      shopOverlay.classList.add("show");
+    }
+
+    function closeShop() {
+      shopOverlay.classList.remove("show");
+    }
+
+    function spendCoins(amount) {
+      if (GAME.coins < amount) return false;
+      GAME.coins -= amount;
+      return true;
+    }
+
+    function buySkin(index) {
+      const skin = skins[index];
+      if (ownedSkins[index]) return;
+
+      if (!spendCoins(skin.price)) {
+        showReward("دراو کەمە", "💸", "دراوی تۆ بۆ ئەم سکینە نەگات.");
+        return;
+      }
+
+      ownedSkins[index] = true;
+      currentSkin = index;
+      soundBuy();
+      saveData();
+      updateUI();
+      renderShop();
+    }
+
+    function equipSkin(index) {
+      if (!ownedSkins[index]) return;
+      currentSkin = index;
+      saveData();
+      updateUI();
+      renderShop();
+      soundBuy();
+    }
+
+    function buyBackground(index) {
+      const bg = backgrounds[index];
+      if (ownedBackgrounds[index]) return;
+
+      if (!spendCoins(bg.price)) {
+        showReward("دراو کەمە", "🌌", "دراوی تۆ بۆ ئەم باکگراوندە نەگات.");
+        return;
+      }
+
+      ownedBackgrounds[index] = true;
+      currentBackground = index;
+      soundBuy();
+      saveData();
+      updateUI();
+      renderShop();
+    }
+
+    function equipBackground(index) {
+      if (!ownedBackgrounds[index]) return;
+      currentBackground = index;
+      saveData();
+      updateUI();
+      renderShop();
+      soundBuy();
+    }
+
+    function buyPipeStyle(index) {
+      const style = pipeStyles[index];
+      if (ownedPipeStyles[index]) return;
+
+      if (!spendCoins(style.price)) {
+        showReward("دراو کەمە", "🧱", "دراوی تۆ بۆ ئەم شێوازەی پایپە نەگات.");
+        return;
+      }
+
+      ownedPipeStyles[index] = true;
+      currentPipeStyle = index;
+      soundBuy();
+      saveData();
+      updateUI();
+      renderShop();
+    }
+
+    function equipPipeStyle(index) {
+      if (!ownedPipeStyles[index]) return;
+      currentPipeStyle = index;
+      saveData();
+      updateUI();
+      renderShop();
+      soundBuy();
+    }
+
+    function weightedRandom(items) {
+      const total = items.reduce((sum, item) => sum + item.weight, 0);
+      let r = Math.random() * total;
+      for (const item of items) {
+        r -= item.weight;
+        if (r <= 0) return item;
+      }
+      return items[0];
+    }
+
+    function showReward(title, icon, text) {
+      rewardTitle.innerHTML = title;
+      rewardText.innerHTML = text;
+
+      if (typeof icon === "string" && (icon.endsWith(".png") || icon.endsWith(".gif") || icon.endsWith(".webp") || icon.endsWith(".jpg") || icon.endsWith(".jpeg"))) {
+        rewardIcon.innerHTML = `<img src="${icon}" alt="reward">`;
+      } else {
+        rewardIcon.innerHTML = `<div class="reward-emoji">${icon}</div>`;
+      }
+
+      rewardOverlay.classList.add("show");
+    }
+
+    function closeReward() {
+      rewardOverlay.classList.remove("show");
+    }
+
+    function createChestParticles(type) {
+      particlesWrap.innerHTML = "";
+      const colors = {
+        common: ["#d8e5ff", "#9db8ff", "#ffffff"],
+        epic: ["#d1c2ff", "#8a7dff", "#ffffff"],
+        legendary: ["#ffe08a", "#ffcb47", "#fff6d6"]
+      };
+      const set = colors[type];
+
+      for (let i = 0; i < 24; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.style.left = "50%";
+        p.style.top = "50%";
+        p.style.background = set[i % set.length];
+        p.style.boxShadow = `0 0 12px ${set[i % set.length]}`;
+        p.style.setProperty("--tx", `${(Math.random() - 0.5) * 340}px`);
+        p.style.setProperty("--ty", `${(Math.random() - 0.7) * 280}px`);
+        particlesWrap.appendChild(p);
+        setTimeout(() => p.classList.add("fly"), 20);
+      }
+    }
+
+    function prepareChestScene(type) {
+      chestOpening = false;
+      chestPendingReward = null;
+      chestReveal.classList.remove("show");
+      chestOpenBtn.style.display = "inline-block";
+      chestCloseBtn.style.display = "none";
+      chestOpenBtn.disabled = false;
+      particlesWrap.innerHTML = "";
+
+      chestScene.className = "chest-scene";
+      chestBox.className = "chest-box";
+      if (type === "common") {
+        chestScene.classList.add("common-scene");
+        chestBox.classList.add("common-style", "shake");
+        chestSceneTitle.textContent = "سندوقی ئاسایی";
+        chestSceneSubtitle.textContent = "خەڵاتی ئاسایی یان باشتر";
+      } else if (type === "epic") {
+        chestScene.classList.add("epic-scene");
+        chestBox.classList.add("epic-style", "shake");
+        chestSceneTitle.textContent = "سندوقی ئیپیک";
+        chestSceneSubtitle.textContent = "خەڵاتی باشتر و نایابتر";
+      } else {
+        chestScene.classList.add("legendary-scene");
+        chestBox.classList.add("legendary-style", "shake");
+        chestSceneTitle.textContent = "سندوقی لێجێندەری";
+        chestSceneSubtitle.textContent = "باشترین خەڵاتەکان";
+      }
+
+      chestRewardIcon.innerHTML = "";
+      chestRewardTitle.textContent = "";
+      chestRewardText.innerHTML = "";
+    }
+
+    function openChest(type) {
+      initAudio();
+
+      const chestCosts = {
+        common: 3,
+        epic: 7,
+        legendary: 15
+      };
+
+      const cost = chestCosts[type];
+      if (!spendCoins(cost)) {
+        showReward("دراو کەمە", "📦", "بۆ کردنەوەی ئەم سندوقە دراوی زیاتر پێویستە.");
+        return;
+      }
+
+      soundChestStart(type);
+      prepareChestScene(type);
+      chestOverlay.classList.add("show");
+      updateUI();
+
+      let pool = [];
+      if (type === "common") {
+        pool = skins.map((s, i) => ({ skin: s, index: i, weight: s.rarity === "common" ? 70 : s.rarity === "epic" ? 25 : 5 }));
+      } else if (type === "epic") {
+        pool = skins.map((s, i) => ({ skin: s, index: i, weight: s.rarity === "common" ? 15 : s.rarity === "epic" ? 65 : 20 }));
+      } else {
+        pool = skins.map((s, i) => ({ skin: s, index: i, weight: s.rarity === "common" ? 5 : s.rarity === "epic" ? 30 : 65 }));
+      }
+
+      const reward = weightedRandom(pool);
+
+      if (!ownedSkins[reward.index]) {
+        chestPendingReward = {
+          type,
+          kind: "skin",
+          skin: reward.skin,
+          index: reward.index,
+          title: "سکینی نوێ دەستکەوت",
+          text: `تۆ <b>${reward.skin.name}</b> بەدەستهێنا.<br>پلە: <b>${rarityLabel(reward.skin.rarity)}</b>`,
+          icon: reward.skin.type === "emoji" ? reward.skin.value : reward.skin.value
+        };
+      } else {
+        const bonus = type === "common" ? 2 : type === "epic" ? 4 : 8;
+        chestPendingReward = {
+          type,
+          kind: "coins",
+          bonus,
+          title: "خەڵاتی دووبارە",
+          text: `ئەو سکینەت هەبوو.<br>لەبری ئەوە <b>${bonus} دراو</b> وەرگرت.`,
+          icon: "🪙"
+        };
+      }
+    }
+
+    function runChestOpen() {
+      if (chestOpening || !chestPendingReward) return;
+      chestOpening = true;
+      chestOpenBtn.disabled = true;
+      chestBox.classList.remove("shake");
+      chestBox.classList.add("opening");
+
+      setTimeout(() => {
+        createChestParticles(chestPendingReward.type);
+        soundChestBurst(chestPendingReward.type);
+      }, 260);
+
+      setTimeout(() => {
+        if (chestPendingReward.kind === "skin") {
+          ownedSkins[chestPendingReward.index] = true;
+          currentSkin = chestPendingReward.index;
+        } else {
+          GAME.coins += chestPendingReward.bonus;
+        }
+
+        if (typeof chestPendingReward.icon === "string" &&
+          (chestPendingReward.icon.endsWith(".png") ||
+           chestPendingReward.icon.endsWith(".gif") ||
+           chestPendingReward.icon.endsWith(".webp") ||
+           chestPendingReward.icon.endsWith(".jpg") ||
+           chestPendingReward.icon.endsWith(".jpeg"))) {
+          chestRewardIcon.innerHTML = `<img src="${chestPendingReward.icon}" alt="reward">`;
+        } else {
+          chestRewardIcon.innerHTML = `<div class="chest-reward-emoji">${chestPendingReward.icon}</div>`;
+        }
+
+        chestRewardTitle.innerHTML = chestPendingReward.title;
+        chestRewardText.innerHTML = chestPendingReward.text;
+        chestReveal.classList.add("show");
+        chestCloseBtn.style.display = "inline-block";
+
+        saveData();
+        updateUI();
+        renderShop();
+      }, 900);
+    }
+
+    function closeChestScene() {
+      chestOverlay.classList.remove("show");
+      chestOpening = false;
+    }
+
+    function resetProgress() {
+      localStorage.removeItem("cyberFlappyBest");
+      localStorage.removeItem("cyberFlappyCoins");
+      localStorage.removeItem("cyberFlappyOwned");
+      localStorage.removeItem("cyberFlappyOwnedBackgrounds");
+      localStorage.removeItem("cyberFlappyOwnedPipeStyles");
+      localStorage.removeItem("cyberFlappySkin");
+      localStorage.removeItem("cyberFlappyCurrentBackground");
+      localStorage.removeItem("cyberFlappyCurrentPipeStyle");
+      localStorage.removeItem("cyberFlappyDifficulty");
+      localStorage.removeItem("cyberFlappySkins");
+      localStorage.removeItem("cyberFlappyBackgrounds");
+      localStorage.removeItem("cyberFlappyPipeStyles");
+
+      skins = [...defaultSkins];
+      backgrounds = [...defaultBackgrounds];
+      pipeStyles = [...defaultPipeStyles];
+
+      ownedSkins = skins.map((_, i) => i === 0);
+      ownedBackgrounds = backgrounds.map((_, i) => i === 0);
+      ownedPipeStyles = pipeStyles.map((_, i) => i === 0);
+
+      currentSkin = 0;
+      currentBackground = 0;
+      currentPipeStyle = 0;
+      difficulty = "easy";
+
+      GAME.best = 0;
+      GAME.coins = 0;
+      Object.assign(GAME, difficultyModes.easy);
+
+      saveData();
+      updateUI();
+      renderShop();
+      showReward("سڕایەوە", "🧹", "هەموو داتاکان سڕانەوە.");
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        initAudio();
+        jump();
+      }
+    });
+
+    canvas.addEventListener("click", () => {
+      initAudio();
+      jump();
+    });
+
+    canvas.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      initAudio();
+      jump();
+    }, { passive: false });
+
+    shopOverlay.addEventListener("click", (e) => {
+      if (e.target === shopOverlay) closeShop();
+    });
+
+    rewardOverlay.addEventListener("click", (e) => {
+      if (e.target === rewardOverlay) closeReward();
+    });
+
+    chestOverlay.addEventListener("click", (e) => {
+      if (e.target === chestOverlay && !chestOpening) closeChestScene();
+    });
+
+    updateUI();
+    renderShop();
+    gameLoop();
+
+    /*
+    ============================
+    ADMIN ONLY - HOW TO ADD GIF
+    ============================
+
+    1) بۆ زیادکردنی GIF یان وێنە بۆ سکین:
+       لە defaultSkins زیادبکە:
+
+       { name: "ناوی سکین", type: "image", value: "skins/myskin.gif", price: 50, rarity: "legendary" }
+
+       یان:
+       { name: "سکینی نوێ", type: "image", value: "skins/hero.png", price: 25, rarity: "epic" }
+
+    2) فولدەرێک دروست بکە بە ناوی:
+       skins
+
+    3) فایلەکانی خۆت تێدا دابنێ:
+       skins/myskin.gif
+       skins/hero.png
+
+    4) بۆ زیادکردنی باکگراوندی وێنە:
+       لە defaultBackgrounds زیادبکە:
+
+       {
+         name: "باکگراوندی من",
+         price: 30,
+         rarity: "epic",
+         kind: "image",
+         src: "backgrounds/mybg.jpg"
+       }
+
+    5) فولدەرێک بۆ باکگراوند:
+       backgrounds
+
+    6) بۆ زیادکردنی شێوازی پایپ:
+       لە defaultPipeStyles زیادبکە:
+
+       {
+         name: "پایپی نوێ",
+         price: 20,
+         rarity: "common",
+         fill: "#44ff88",
+         glow: "#44ff88",
+         highlight: "rgba(255,255,255,0.18)",
+         shadow: "rgba(0,0,0,0.18)"
+       }
+
+    7) ئەگەر شتێکت زیادکرد و لە براوزەرەکە دیارنەبوو،
+       دوگمەی "سڕینەوەی داتا" بکە بۆ refresh بوونی localStorage.
+    */
+  </script>
+</body>
+</html>
